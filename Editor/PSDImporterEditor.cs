@@ -560,9 +560,12 @@ namespace UnityEditor.U2D.PSD
         {
             if (m_EditorFoldOutState.DoGeneralUI(styles.generalHeaderText))
             {
+                EditorGUI.BeginChangeCheck();
                 EditorGUI.showMixedValue = m_TextureType.hasMultipleDifferentValues;
-                m_TextureType.intValue = EditorGUILayout.IntPopup(styles.textureTypeTitle, m_TextureType.intValue, styles.textureTypeOptions, styles.textureTypeValues);
+                int textureType = EditorGUILayout.IntPopup(styles.textureTypeTitle, m_TextureType.intValue, styles.textureTypeOptions, styles.textureTypeValues);
                 EditorGUI.showMixedValue = false;
+                if (EditorGUI.EndChangeCheck())
+                    m_TextureType.intValue = textureType;
 
                 switch ((TextureImporterType)m_TextureType.intValue)
                 {
@@ -1047,7 +1050,12 @@ namespace UnityEditor.U2D.PSD
 
                     if (m_TilePaletteCellLayout.enumValueIndex == (int)GridLayout.CellLayout.Hexagon)
                     {
-                        m_TilePaletteHexagonLayout.intValue = EditorGUILayout.Popup(Styles.tilePaletteHexagonLabel, m_TilePaletteHexagonLayout.intValue, Styles.tilePaletteHexagonSwizzleTypeLabel);
+                        EditorGUI.BeginChangeCheck();
+                        EditorGUI.showMixedValue = m_TilePaletteHexagonLayout.hasMultipleDifferentValues;
+                        int hexagonLayout = EditorGUILayout.Popup(Styles.tilePaletteHexagonLabel, m_TilePaletteHexagonLayout.intValue, Styles.tilePaletteHexagonSwizzleTypeLabel);
+                        EditorGUI.showMixedValue = false;
+                        if (EditorGUI.EndChangeCheck())
+                            m_TilePaletteHexagonLayout.intValue = hexagonLayout;
                     }
 
                     EditorGUILayout.PropertyField(m_TilePaletteCellSizing);
@@ -1222,7 +1230,12 @@ namespace UnityEditor.U2D.PSD
                 }
 #endif
 
-                m_MipMapMode.intValue = EditorGUILayout.Popup(styles.mipMapFilter, m_MipMapMode.intValue, styles.mipMapFilterOptions);
+                EditorGUI.BeginChangeCheck();
+                EditorGUI.showMixedValue = m_MipMapMode.hasMultipleDifferentValues;
+                int mipMapMode = EditorGUILayout.Popup(styles.mipMapFilter, m_MipMapMode.intValue, styles.mipMapFilterOptions);
+                EditorGUI.showMixedValue = false;
+                if (EditorGUI.EndChangeCheck())
+                    m_MipMapMode.intValue = mipMapMode;
 
                 ToggleFromInt(m_MipMapsPreserveCoverage, styles.mipMapsPreserveCoverage);
                 if (m_MipMapsPreserveCoverage.intValue != 0 && !m_MipMapsPreserveCoverage.hasMultipleDifferentValues)

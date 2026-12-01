@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using PDNWrapper;
@@ -95,14 +96,18 @@ namespace UnityEditor.U2D.PSD
 
     internal class LayerMappingUseLayerName : LayerMappingStrategy<string>
     {
+        // A fixed culture so that the IDs do not depend on the OS locale, e.g. "I" in tr-TR. en-US keeps the IDs
+        // already generated on most machines, which the invariant culture would change for names with "İ".
+        static TextInfo nameCasing => CultureInfo.GetCultureInfo("en-US").TextInfo;
+
         protected override string GetID(IPSDLayerMappingStrategyComparable x)
         {
-            return $"{x.name.ToLower()} {x.isGroup}";
+            return $"{nameCasing.ToLower(x.name)} {x.isGroup}";
         }
 
         protected override string GetID(BitmapLayer x)
         {
-            return $"{x.Name.ToLower()} {x.IsGroup}";
+            return $"{nameCasing.ToLower(x.Name)} {x.IsGroup}";
         }
 
         public override GUID GenerateGUID(IPSDLayerMappingStrategyComparable layer)

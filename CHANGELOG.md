@@ -1,6 +1,12 @@
 # Changelog
 
 
+## [16.0.3] - 2026-12-01
+### Fixed
+- Setting `PSDImporter.mipmapFadeDistanceStart` no longer overwrites `PSDImporter.mipmapFadeDistanceEnd`. (UUM-161204)
+- Sprite IDs generated with the Use Layer Name layer mapping no longer depend on the OS locale, e.g. Turkish. (UUM-162180)
+- Selecting several PSD/PSB files with different Texture Type, Mip Map Filter or Hexagon Layout values no longer sets them all to the first file's value when the Inspector is shown. (UUM-162186)
+
 ## [16.0.2] - 2026-11-03
 ### Fixed
 - Fixed an error being logged to the Console when applying PSD Importer settings in the Inspector while the Sprite Editor has unapplied changes for the same asset. (UUM-154708)

@@ -115,21 +115,30 @@ namespace UnityEditor.U2D.PSD
             // IDs stay deterministic but are salted by document order so they never collide.
             HashSet<PSDLayer> mappedPreviousLayers = new HashSet<PSDLayer>();
             HashSet<GUID> assignedSpriteIds = new HashSet<GUID>();
-            foreach (PSDLayerData layer in m_PsdLayerData)
+            bool[] inherited = new bool[m_PsdLayerData.Length];
+            for (int i = 0; i < m_PsdLayerData.Length; ++i)
             {
-                GUID spriteId;
+                PSDLayerData layer = m_PsdLayerData[i];
                 int index = previousPSDLayer.FindIndex(x => !mappedPreviousLayers.Contains(x) && mappingStrategy.Compare(x, layer));
                 if (index >= 0)
                 {
                     mappedPreviousLayers.Add(previousPSDLayer[index]);
-                    spriteId = previousPSDLayer[index].spriteID;
+                    layer.spriteID = previousPSDLayer[index].spriteID;
+                    assignedSpriteIds.Add(layer.spriteID);
+                    inherited[i] = true;
                 }
-                else
-                {
-                    spriteId = mappingStrategy.GenerateGUID(layer);
-                    while (assignedSpriteIds.Contains(spriteId))
-                        spriteId = LayerMappingUseLayerName.StringToGUID(spriteId.ToString());
-                }
+            }
+
+            // Generated after every inherited ID is known, e.g. an ID generated before culture-invariant
+            // casing can equal the one generated now for a different name.
+            for (int i = 0; i < m_PsdLayerData.Length; ++i)
+            {
+                if (inherited[i])
+                    continue;
+                PSDLayerData layer = m_PsdLayerData[i];
+                GUID spriteId = mappingStrategy.GenerateGUID(layer);
+                while (assignedSpriteIds.Contains(spriteId))
+                    spriteId = LayerMappingUseLayerName.StringToGUID(spriteId.ToString());
                 assignedSpriteIds.Add(spriteId);
                 layer.spriteID = spriteId;
             }
